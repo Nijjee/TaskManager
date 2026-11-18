@@ -18,7 +18,7 @@ function App() {
   }, [tasks]);
 
 
-  function addTask(){
+  function addTask(title){
     const newTask = {
       id: Date.now(),
       title: title,
