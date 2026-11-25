@@ -6,18 +6,43 @@ import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Stats from './pages/Stats';
 
+const VALID_PRIORITIES = ['low', 'medium', 'high'];
+
+function normalizeTask(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  // Пропускаем объекты без обязательных полей (например, данные из старых версий приложения)
+  if (typeof raw.title !== 'string' || raw.id === undefined || raw.id === null) return null;
+  return {
+    id: Number(raw.id) || Date.now(),
+    title: raw.title,
+    priority: VALID_PRIORITIES.includes(raw.priority) ? raw.priority : 'medium',
+    completed: Boolean(raw.completed),
+    createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date().toISOString(),
+  };
+}
+
+function loadTasks() {
+  try {
+    const saved = localStorage.getItem('tasks');
+    if (!saved) return [];
+    const parsed = JSON.parse(saved);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map(normalizeTask).filter(Boolean);
+  } catch (e) {
+    console.warn('Не удалось прочитать задачи из localStorage:', e);
+    return [];
+  }
+}
+
 function App() {
-  const [tasks, setTasks] = useState(() => {
-    try {
-      const saved = localStorage.getItem('tasks');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [tasks, setTasks] = useState(loadTasks);
 
   useEffect(() => {
-    localStorage.setItem('tasks', JSON.stringify(tasks));
+    try {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    } catch (e) {
+      console.warn('Не удалось сохранить задачи в localStorage:', e);
+    }
   }, [tasks]);
 
   function addTask(title, priority) {
