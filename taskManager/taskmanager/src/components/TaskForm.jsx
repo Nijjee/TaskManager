@@ -1,24 +1,26 @@
-import { useState } from "react";
+import { useState } from 'react';
 
-function TaskForm(addTask){
-    const [title, setTitle] = useState('');
+function TaskForm({ addTask }) {
+  const [title, setTitle] = useState('');
 
-    function handleSubmit(e){
-        e.preventDefault();
-        if(title.trim()=== '')return;
-        addTask(title);
-        setTitle('');
-    }
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (title.trim() === '') return;
+    addTask(title.trim());
+    setTitle('');
+  }
 
-    return(
-        <form onSubmit={handleSubmit}>
-            <input 
-                type="text" 
-                placeholder="Введите новую задачу"
-                value={title}
-                onChange={e=>setTitle(e.target.value)}
-            />
-            <button type="submit">Добавить</button>
-        </form>
-    )
+  return (
+    <form className="task-form" onSubmit={handleSubmit}>
+      <input
+        type="text"
+        placeholder="Введите новую задачу"
+        value={title}
+        onChange={e => setTitle(e.target.value)}
+      />
+      <button type="submit" className="btn btn-primary">Добавить</button>
+    </form>
+  );
 }
+
+export default TaskForm;

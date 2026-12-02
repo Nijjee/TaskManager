@@ -1,13 +1,16 @@
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 
-function Nuvber(){
-    return(
-        <nav>
-            <h2>Task Manager</h2>
-            <div>
-                <Link to="/">Главная</Link>
-                <Link to="/stats">Статистика</Link>
-            </div>
-        </nav>
-    )
+function Navbar() {
+  return (
+    <nav className="navbar">
+      <h2 className="brand">Task Manager</h2>
+      <div className="nav-links">
+        <NavLink to="/" end>Главная</NavLink>
+        <NavLink to="/favorites">Избранное</NavLink>
+        <NavLink to="/stats">Статистика</NavLink>
+      </div>
+    </nav>
+  );
 }
+
+export default Navbar;
