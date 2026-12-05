@@ -12,7 +12,12 @@ function App() {
   const [tasks, setTasks] = useState(() => {
     try {
       const saved = localStorage.getItem('tasks');
-      return saved ? JSON.parse(saved) : [];
+      if (!saved) return [];
+      // миграция: у старых задач может не быть priority
+      return JSON.parse(saved).map(task => ({
+        ...task,
+        priority: task.priority || 'medium',
+      }));
     } catch {
       return [];
     }
@@ -24,14 +29,24 @@ function App() {
     localStorage.setItem('tasks', JSON.stringify(tasks));
   }, [tasks]);
 
-  function addTask(title) {
-    const newTask = { id: Date.now(), title, completed: false };
-    setTasks(prev => [...prev, newTask]); // было {...tasks, newTask} — это ломало состояние
+  function addTask(title, priority = 'medium') {
+    const newTask = { id: Date.now(), title, completed: false, priority };
+    setTasks(prev => [...prev, newTask]);
+  }
+
+  function editTask(id, newTitle) {
+    const trimmed = newTitle.trim();
+    if (!trimmed) return;
+    setTasks(prev =>
+      prev.map(task =>
+        task.id === id ? { ...task, title: trimmed } : task
+      )
+    );
   }
 
   function deleteTask(id) {
     setTasks(prev => prev.filter(task => task.id !== id));
-    removeFavorite(id); // не оставляем «мёртвые» ID в избранном
+    removeFavorite(id);
   }
 
   function toggleTask(id) {
@@ -52,6 +67,7 @@ function App() {
             <Home
               tasks={tasks}
               addTask={addTask}
+              editTask={editTask}
               deleteTask={deleteTask}
               toggleTask={toggleTask}
             />
@@ -62,6 +78,7 @@ function App() {
           element={
             <Favorites
               tasks={tasks}
+              editTask={editTask}
               deleteTask={deleteTask}
               toggleTask={toggleTask}
             />

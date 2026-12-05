@@ -4,8 +4,9 @@ function TaskList({
   tasks,
   deleteTask,
   toggleTask,
+  editTask,
   emptyText = 'Задач пока нет — добавьте первую!',
-  emptyIcon = ''
+  emptyIcon = '📝'
 }) {
   if (tasks.length === 0) {
     return (
@@ -24,6 +25,7 @@ function TaskList({
           task={task}
           deleteTask={deleteTask}
           toggleTask={toggleTask}
+          editTask={editTask}
         />
       ))}
     </div>

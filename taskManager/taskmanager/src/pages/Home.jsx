@@ -8,7 +8,7 @@ const FILTERS = [
   { value: 'completed', label: 'Выполненные' },
 ];
 
-function Home({ tasks, addTask, deleteTask, toggleTask }) {
+function Home({ tasks, addTask, editTask, deleteTask, toggleTask }) {
   const [filter, setFilter] = useState('all');
 
   const filteredTasks = tasks.filter(task => {
@@ -34,6 +34,7 @@ function Home({ tasks, addTask, deleteTask, toggleTask }) {
       </div>
       <TaskList
         tasks={filteredTasks}
+        editTask={editTask}
         deleteTask={deleteTask}
         toggleTask={toggleTask}
       />

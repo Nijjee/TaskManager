@@ -1,7 +1,7 @@
 import TaskList from '../components/TaskList';
 import { useFavorites } from '../context/FavoritesContext';
 
-function Favorites({ tasks, deleteTask, toggleTask }) {
+function Favorites({ tasks, editTask, deleteTask, toggleTask }) {
   const { isFavorite } = useFavorites();
   const favoriteTasks = tasks.filter(task => isFavorite(task.id));
 
@@ -16,10 +16,11 @@ function Favorites({ tasks, deleteTask, toggleTask }) {
       </p>
       <TaskList
         tasks={favoriteTasks}
+        editTask={editTask}
         deleteTask={deleteTask}
         toggleTask={toggleTask}
         emptyText="В избранном пусто. Нажмите на ☆ у задачи, чтобы добавить её сюда."
-         emptyIcon = ''
+        emptyIcon="⭐"
       />
     </main>
   );
