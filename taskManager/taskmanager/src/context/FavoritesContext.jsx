@@ -1,59 +1,46 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 const FavoritesContext = createContext(null);
-const STORAGE_KEY = 'favoriteTaskIds';
 
 export function FavoritesProvider({ children }) {
-
-  const [favoriteIds, setFavoriteIds] = useState(() => {
+  const [favorites, setFavorites] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem('favorites');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
     }
   });
 
-
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(favoriteIds));
-  }, [favoriteIds]);
+    localStorage.setItem('favorites', JSON.stringify(favorites));
+  }, [favorites]);
+
+  const isFavorite = id => favorites.includes(id);
 
   function addFavorite(id) {
-    setFavoriteIds(prev => (prev.includes(id) ? prev : [...prev, id]));
+    setFavorites(prev => (prev.includes(id) ? prev : [...prev, id]));
   }
 
   function removeFavorite(id) {
-    setFavoriteIds(prev => prev.filter(favId => favId !== id));
-  }
-
-  function isFavorite(id) {
-    return favoriteIds.includes(id);
+    setFavorites(prev => prev.filter(f => f !== id));
   }
 
   function toggleFavorite(id) {
-    setFavoriteIds(prev =>
-      prev.includes(id) ? prev.filter(favId => favId !== id) : [...prev, id]
+    setFavorites(prev =>
+      prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]
     );
   }
 
-  const value = useMemo(
-    () => ({ favoriteIds, addFavorite, removeFavorite, toggleFavorite, isFavorite }),
-    [favoriteIds]
-  );
-
   return (
-    <FavoritesContext.Provider value={value}>
+    <FavoritesContext.Provider value={{ favorites, isFavorite, addFavorite, removeFavorite, toggleFavorite }}>
       {children}
     </FavoritesContext.Provider>
   );
 }
 
-
 export function useFavorites() {
-  const context = useContext(FavoritesContext);
-  if (!context) {
-    throw new Error('useFavorites должен вызываться внутри FavoritesProvider');
-  }
-  return context;
+  const ctx = useContext(FavoritesContext);
+  if (!ctx) throw new Error('useFavorites должен вызываться внутри FavoritesProvider');
+  return ctx;
 }

@@ -1,18 +1,15 @@
 import TaskItem from './TaskItem';
 
-function TaskList({
-  tasks,
-  deleteTask,
-  toggleTask,
-  editTask,
-  emptyText = 'Задач пока нет — добавьте первую!',
-  emptyIcon = '📝'
-}) {
+function TaskList({ tasks, query = '', emptyText, onResetSearch }) {
   if (tasks.length === 0) {
     return (
       <div className="empty-state">
-        <span>{emptyIcon}</span>
         <p>{emptyText}</p>
+        {onResetSearch && (
+          <button className="btn btn-ghost" onClick={onResetSearch}>
+            Сбросить поиск
+          </button>
+        )}
       </div>
     );
   }
@@ -20,13 +17,7 @@ function TaskList({
   return (
     <div className="task-list">
       {tasks.map(task => (
-        <TaskItem
-          key={task.id}
-          task={task}
-          deleteTask={deleteTask}
-          toggleTask={toggleTask}
-          editTask={editTask}
-        />
+        <TaskItem key={task.id} task={task} query={query} />
       ))}
     </div>
   );

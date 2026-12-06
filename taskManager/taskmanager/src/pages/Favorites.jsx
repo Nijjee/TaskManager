@@ -1,26 +1,22 @@
-import TaskList from '../components/TaskList';
+import { useTasks } from '../context/TasksContext';
 import { useFavorites } from '../context/FavoritesContext';
+import TaskList from '../components/TaskList';
 
-function Favorites({ tasks, editTask, deleteTask, toggleTask }) {
+function Favorites() {
+  const { tasks } = useTasks();
   const { isFavorite } = useFavorites();
-  const favoriteTasks = tasks.filter(task => isFavorite(task.id));
+  const favoriteTasks = tasks.filter(t => isFavorite(t.id));
 
   return (
     <main className="container">
-      <div className="page-header">
-        <h1>Избранное</h1>
-        <span className="badge">{favoriteTasks.length}</span>
+      <div className="page-head">
+        <h1 className="page-title">Избранное</h1>
+        <span className="count-chip">{favoriteTasks.length}</span>
       </div>
-      <p className="page-subtitle">
-        Задачи, отмеченные звёздочкой, собраны здесь
-      </p>
+      <p className="page-sub">Задачи, отмеченные звездой, собраны здесь</p>
       <TaskList
         tasks={favoriteTasks}
-        editTask={editTask}
-        deleteTask={deleteTask}
-        toggleTask={toggleTask}
-        emptyText="В избранном пусто. Нажмите на ☆ у задачи, чтобы добавить её сюда."
-        emptyIcon="⭐"
+        emptyText="В избранном пусто. Нажмите на звезду у задачи, чтобы добавить её сюда."
       />
     </main>
   );
